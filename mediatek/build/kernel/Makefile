@@ -76,7 +76,7 @@ ifeq ($(TARGET_BUILD_VARIANT),user)
  KBUILD_CFLAGS += -DUSER_BUILD_KERNEL
 endif
 
-ifeq ($(findstring vee5,$(TARGET_PRODUCT)),vee5)
+ifneq (,$(findstring vee5,$(TARGET_PRODUCT))$(findstring lge75_v5,$(TARGET_PRODUCT)))
 ifeq ($(HW_REVA),TRUE)
  KBUILD_CFLAGS += -DFEATURE_LGE_V5_HW_REVA
 else

@@ -69,6 +69,7 @@
 {	\
 	[1] = KEY_QMEMO,		\
 	[6] = KEY_VOLUMEUP,		\
+	[10] = KEY_HOMEPAGE,		\
 	[15] = KEY_VOLUMEDOWN,		\
 }	 
 /*****************************************************************/
@@ -99,8 +100,8 @@
 }
 #define CUST_KEY_VOLUP  KEY_VOLUMEUP    
 #define CUST_KEY_VOLDOWN  KEY_VOLUMEDOWN    
-#define CUST_KEY_CENTER  KEY_HOME    
-#define CUST_KEY_CONFIRM  KEY_HOME    
+#define CUST_KEY_CENTER  KEY_HOMEPAGE    
+#define CUST_KEY_CONFIRM  KEY_HOMEPAGE    
 #define CUST_KEY_BACK  KEY_BACK    
 /*****************************************************************/
 /*******************recovery Customation****************************/

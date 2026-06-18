@@ -35,40 +35,44 @@
 #include <linux/module.h>
 #include "partition_define.h"
 struct excel_info PartInfo[PART_NUM]={
-			{"preloader",262144,0x0, EMMC, 0,BOOT_1},
-			{"dsp_bl",6029312,0x40000, EMMC, 0,BOOT_1},
-			{"mbr",524288,0x600000, EMMC, 0,USER},
-			{"ebr1",524288,0x680000, EMMC, 1,USER},
-			{"ebr2",524288,0x700000, EMMC, 0,USER},
-			{"misc2",8388608,0x780000, EMMC, 0,USER},
-			{"pmt",4194304,0xf80000, EMMC, 0,USER},
-			{"nvram",3145728,0x1380000, EMMC, 0,USER},
-			{"seccfg",524288,0x1680000, EMMC, 0,USER},
-			{"uboot",524288,0x1700000, EMMC, 0,USER},
-			{"bootimg",6291456,0x1780000, EMMC, 0,USER},
-			{"recovery",7340032,0x1d80000, EMMC, 0,USER},
-			{"sec_ro",6291456,0x2480000, EMMC, 2,USER},
-			{"misc",524288,0x2a80000, EMMC, 0,USER},
-			{"logo",3145728,0x2b00000, EMMC, 0,USER},
-			{"expdb",1048576,0x2e00000, EMMC, 0,USER},
-			{"persist_lg",8388608,0x2f00000, EMMC, 3,USER},
-			{"persist",10485760,0x3700000, EMMC, 4,USER},
-			{"mpt",23068672,0x4100000, EMMC, 5,USER},
-			{"lgfota",10485760,0x5700000, EMMC, 0,USER},
-			{"swap",135266304,0x6100000, EMMC, 6,USER},
-			{"android",838860800,0xe200000, EMMC, 7,USER},
-			{"cache",537919488,0x40200000, EMMC, 8,USER},
-			{"usrdata",2246049792,0x60300000, EMMC, 9,USER},
-			{"fat",0,0xe6100000, EMMC, 10,USER},
-			{"bmtpool",10485760,0xFFFF0050, EMMC, 0,USER},
- };
+	{"preloader",  262144,     0x0,        EMMC, 0,  BOOT_1},
+	{"dsp_bl",     6029312,    0x40000,    EMMC, 0,  BOOT_1},
+	{"mbr",        524288,     0x0,        EMMC, 0,  USER},
+	{"ebr1",       524288,     0x80000,    EMMC, 1,  USER},
+	{"ebr2",       524288,     0x100000,   EMMC, 0,  USER},
+	{"ebr3",       524288,     0x180000,   EMMC, 0,  USER},
+	{"misc2",      8388608,    0x200000,   EMMC, 0,  USER},
+	{"pmt",        4194304,    0xa00000,   EMMC, 0,  USER},
+	{"nvram",      3145728,    0xe00000,   EMMC, 0,  USER},
+	{"seccfg",     524288,     0x1100000,  EMMC, 0,  USER},
+	{"uboot",      524288,     0x1180000,  EMMC, 0,  USER},
+	{"bootimg",    6291456,    0x1200000,  EMMC, 0,  USER},
+	{"recovery",   7340032,    0x1800000,  EMMC, 0,  USER},
+	{"sec_ro",     6291456,    0x1f00000,  EMMC, 2,  USER},
+	{"misc",       524288,     0x2500000,  EMMC, 0,  USER},
+	{"logo",       3145728,    0x2580000,  EMMC, 0,  USER},
+	{"expdb",      1048576,    0x2880000,  EMMC, 0,  USER},
+	{"persist_lg", 8388608,    0x2980000,  EMMC, 3,  USER},
+	{"persist",    6291456,    0x3180000,  EMMC, 4,  USER},
+	{"mpt",        23068672,   0x3780000,  EMMC, 5,  USER},
+	{"lgfota",     10485760,   0x4d80000,  EMMC, 0,  USER},
+	{"swap",       10485760,   0x5780000,  EMMC, 6,  USER},
+	{"cust",       52428800,   0x6180000,  EMMC, 7,  USER},
+	{"rct",        1048576,    0x9380000,  EMMC, 0,  USER},
+	{"android",    1136656384, 0x9480000,  EMMC, 8,  USER},
+	{"cache",      325058560,  0x4d080000, EMMC, 9,  USER},
+	{"usrdata",    2236612608, 0x60680000, EMMC, 10, USER},
+	{"fat",        11010048,   0xe5b80000, EMMC, 11, USER},
+	{"bmtpool",    10485760,   0xff9f0050, EMMC, 0,  USER},
+};
 EXPORT_SYMBOL(PartInfo);
 
 #ifdef  MTK_EMMC_SUPPORT
 struct MBR_EBR_struct MBR_EBR_px[MBR_COUNT]={
-	{"mbr", {1, 2, 3, 4, }},
-	{"ebr1", {5, 6, 7, }},
-	{"ebr2", {8, 9, 10, }},
+	{"mbr",  {1, 2, 3, 4}},   /* ebr1(p1), sec_ro(p2), persist_lg(p3), persist(p4) */
+	{"ebr1", {5, 6, 7, 0}},   /* mpt(p5), swap(p6), cust(p7) */
+	{"ebr2", {8, 9, 10, 0}},  /* android(p8), cache(p9), usrdata(p10) */
+	{"ebr3", {11, 0, 0, 0}},  /* fat(p11) */
 };
 
 EXPORT_SYMBOL(MBR_EBR_px);

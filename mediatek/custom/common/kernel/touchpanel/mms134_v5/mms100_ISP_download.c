@@ -11,7 +11,12 @@
 
 #include "core_bin_V01.h"
 #include "core_bin_R50.h"
+/* E450g has dome home key â€” select V5_SINGLE_R51_V0x15 (FW=21/HW=0x51).
+ * Without this, core_bin_R51.h picks V5_DUAL_R51_V0x16 (FW=22/HW=0x71) which
+ * produces the same broken state we are trying to recover from. */
+#define LGE_USE_DOME_KEY
 #include "core_bin_R51.h"
+#undef LGE_USE_DOME_KEY
 
 
 #define UINT32 unsigned long
@@ -71,9 +76,9 @@ extern void tpd_hw_disable(void);
 
 mfs_bool_t MFS_I2C_set_slave_addr(unsigned char _slave_addr)
 {
-	mfs_slave_addr = _slave_addr << 1; /*¼öÁ¤ÇÏÁö ¸¶½Ê½Ã¿À.*/
+	mfs_slave_addr = _slave_addr << 1; /*ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ê½Ã¿ï¿½.*/
 
-	/* TODO: I2C slave address¸¦ ¼ÂÆÃÇØ ÁÖ¼¼¿ä. */
+	/* TODO: I2C slave addressï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½. */
 	return MFS_TRUE;
 }
 
@@ -82,16 +87,16 @@ mfs_bool_t MFS_I2C_read_with_addr(unsigned char* _read_buf,
 {
 	melfas_i2c_read(melfas_i2c_client, _addr, _length, _read_buf);
 
-	/* TODO: I2C·Î 1 byte address¸¦ ¾´ ÈÄ _length °¹¼ö¸¸Å­ ÀÐ¾î _read_buf¿¡ Ã¤¿ö ÁÖ¼¼¿ä. */
+	/* TODO: I2Cï¿½ï¿½ 1 byte addressï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ _length ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å­ ï¿½Ð¾ï¿½ _read_bufï¿½ï¿½ Ã¤ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½. */
 	return MFS_TRUE;
 }
 
 mfs_bool_t MFS_I2C_write(const unsigned char* _write_buf, int _length)
 {
 	/*
-	 * TODO: I2C·Î _write_bufÀÇ ³»¿ëÀ» _length °¹¼ö¸¸Å­ ½á ÁÖ¼¼¿ä.
-	 * address¸¦ ¸í½ÃÇØ¾ß ÇÏ´Â ÀÎÅÍÆäÀÌ½ºÀÇ °æ¿ì, _write_buf[0]ÀÌ address°¡ µÇ°í
-	 * _write_buf+1ºÎÅÍ _length-1°³¸¦ ½á ÁÖ½Ã¸é µË´Ï´Ù.
+	 * TODO: I2Cï¿½ï¿½ _write_bufï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ _length ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å­ ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½.
+	 * addressï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ø¾ï¿½ ï¿½Ï´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½, _write_buf[0]ï¿½ï¿½ addressï¿½ï¿½ ï¿½Ç°ï¿½
+	 * _write_buf+1ï¿½ï¿½ï¿½ï¿½ _length-1ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ö½Ã¸ï¿½ ï¿½Ë´Ï´ï¿½.
 	 */
 	melfas_i2c_write_data(melfas_i2c_client, _length, _write_buf);
 	return MFS_TRUE;
@@ -99,7 +104,7 @@ mfs_bool_t MFS_I2C_write(const unsigned char* _write_buf, int _length)
 
 mfs_bool_t MFS_I2C_read(unsigned char* _read_buf, int _length)
 {
-	/* TODO: I2C·Î _length °¹¼ö¸¸Å­ ÀÐ¾î _read_buf¿¡ Ã¤¿ö ÁÖ¼¼¿ä. */
+	/* TODO: I2Cï¿½ï¿½ _length ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å­ ï¿½Ð¾ï¿½ _read_bufï¿½ï¿½ Ã¤ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½. */
 	melfas_i2c_read_data(melfas_i2c_client, _length, _read_buf);
 	return MFS_TRUE;
 }
@@ -107,7 +112,7 @@ mfs_bool_t MFS_I2C_read(unsigned char* _read_buf, int _length)
 
 void MFS_debug_msg(const char* fmt, int a, int b, int c)
 {
-	//TODO: message loggingÀ» À§ÇÑ ÇÔ¼ö¸¦ ¿¬°áÇØ ÁÖ¼¼¿ä.
+	//TODO: message loggingï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½.
 	//printk(fmt);	
 }
 void MFS_ms_delay(int msec)
@@ -118,7 +123,7 @@ void MFS_ms_delay(int msec)
 void MFS_reboot(void)
 {
 	printk("<MELFAS> TOUCH IC REBOOT!!!\n");
-	//TODO: rebootingÀ» À§ÇÑ ÇÔ¼ö¸¦ ¿¬°áÇØ ÁÖ¼¼¿ä.
+	//TODO: rebootingï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½.
 	tpd_hw_disable();
 	msleep(100);
 	tpd_hw_enable();
@@ -138,13 +143,14 @@ int mass_erase(void)
 	printk("<MELFAS> mass erase start\n\n");
 
 	MFS_ms_delay(5);
-	
+
 	if (!MFS_I2C_write(mass_erase_cmd, MFS_HEADER_))
 		return MRET_I2C_ERROR;
 
 	printk("<MELFAS> Firmware Mass Erase ..........\n");
 
-	MFS_ms_delay(5);
+	/* MMS100 flash erase takes ~150ms; wait before first poll */
+	MFS_ms_delay(150);
 
 	while (read_buffer[2] != ISC_STATUS_RET_MASS_ERASE_DONE)
 	{
@@ -159,8 +165,8 @@ int mass_erase(void)
 		else if (read_buffer[2] == ISC_STATUS_RET_MASS_ERASE_MODE)
 			printk("<MELFAS> Firmware Mass Erase enter success!!!\n");
 
-		MFS_ms_delay(1);
-		if (i > 20)
+		MFS_ms_delay(10);
+		if (i > 50)
 			return MRET_MASS_ERASE_ERROR;
 		i++;
 	}
@@ -252,73 +258,47 @@ int firmware_verify(const unsigned char *_pBinary_Data)
 int mms100_ISC_download_binary_data(int hw_ver)
 {
 	int nRet = 0;
-	int retry_cnt = 0;
+	const unsigned char enter_isc_cmd[2] = { ISC_CMD_ENTER_ISC, ISC_CMD_ENTER_ISC_PARA1 };
+	const unsigned char *bin;
 
-	
-	MFS_reboot();
-	mass_erase();
-	MFS_reboot();
-
-	if (hw_ver == 0) // 150 Ohm
-	{
+	if (hw_ver == 0) {
+		bin = MELFAS_binary;
 		printk(" +++ mms100_ISP_download_binary_data R-150 Ohm\n");
-		nRet = firmware_write(MELFAS_binary);
-		if (nRet != MRET_SUCCESS)
-		{
-			printk("<MELFAS> WRITE Failed\n");
-		}
-
-		nRet = firmware_verify(MELFAS_binary);
-		if (nRet != MRET_SUCCESS)
-		{
-			mass_erase();
-			MFS_reboot();
-			nRet = firmware_write(MELFAS_binary);
-			nRet = firmware_verify(MELFAS_binary);
-		}
-		if (nRet != MRET_SUCCESS)
-			printk(" +++ TOUCH download Failed.. \n");
-	} 
-	else if (hw_ver == 1) // 270 Ohm
-	{
+	} else if (hw_ver == 1) {
+		bin = MELFAS_binary_r50;
 		printk(" +++ mms100_ISP_download_binary_data R-270 Ohm\n");
-		nRet = firmware_write(MELFAS_binary_r50);
-		if (nRet != MRET_SUCCESS)
-		{
-			printk("<MELFAS> WRITE Failed\n");
-		}
-
-		nRet = firmware_verify(MELFAS_binary_r50);
-		if (nRet != MRET_SUCCESS)
-		{
-			mass_erase();
-			MFS_reboot();
-			nRet = firmware_write(MELFAS_binary_r50);
-			nRet = firmware_verify(MELFAS_binary_r50);
-		}
-		if (nRet != MRET_SUCCESS)
-			printk(" +++ TOUCH download Failed.. \n");
-	}
-	else // hw_ver == 2
-	{
+	} else {
+		bin = MELFAS_binary_r51;
 		printk(" +++ mms100_ISP_download_binary_data R51 / R71 Ohm\n");
-		nRet = firmware_write(MELFAS_binary_r51);
-		if (nRet != MRET_SUCCESS)
-		{
-			printk("<MELFAS> WRITE Failed\n");
-		}
-
-		nRet = firmware_verify(MELFAS_binary_r51);
-		if (nRet != MRET_SUCCESS)
-		{
-			mass_erase();
-			MFS_reboot();
-			nRet = firmware_write(MELFAS_binary_r51);
-			nRet = firmware_verify(MELFAS_binary_r51);
-		}
-		if (nRet != MRET_SUCCESS)
-			printk(" +++ TOUCH download Failed.. \n");
 	}
+
+	/* 1. Power cycle to start fresh */
+	MFS_reboot();
+
+	/* 2. Enter ISC mode explicitly â€” required when IC has active firmware */
+	MFS_I2C_write(enter_isc_cmd, 2);
+	MFS_ms_delay(10);
+
+	/* 3. Erase â€” IC stays in ISC mode after erase, no power cycle here */
+	mass_erase();
+
+	/* 4. Write firmware */
+	nRet = firmware_write(bin);
+	if (nRet != MRET_SUCCESS)
+		printk("<MELFAS> WRITE Failed\n");
+
+	/* 5. Verify â€” retry once without power cycle (stay in ISC mode) */
+	nRet = firmware_verify(bin);
+	if (nRet != MRET_SUCCESS) {
+		printk("<MELFAS> VERIFY Failed â€” retrying erase+write\n");
+		mass_erase();
+		nRet = firmware_write(bin);
+		nRet = firmware_verify(bin);
+	}
+
+	if (nRet != MRET_SUCCESS)
+		printk(" +++ TOUCH download Failed.. \n");
+
 	return nRet;
 }
 

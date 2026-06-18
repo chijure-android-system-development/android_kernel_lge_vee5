@@ -46,8 +46,9 @@
 #define PART_PRELOADER "PRELOADER" 
 #define PART_DSP_BL "DSP_BL" 
 #define PART_MBR "MBR" 
-#define PART_EBR1 "EBR1" 
-#define PART_EBR2 "EBR2" 
+#define PART_EBR1 "EBR1"
+#define PART_EBR2 "EBR2"
+#define PART_EBR3 "EBR3"
 #define PART_MISC2 "MISC2" 
 #define PART_PMT "PMT" 
 #define PART_NVRAM "NVRAM" 
@@ -63,7 +64,8 @@
 #define PART_PERSIST "PERSIST" 
 #define PART_MPT "MPT" 
 #define PART_LGFOTA "LGFOTA" 
-#define PART_SWAP "SWAP" 
+#define PART_SWAP "SWAP"
+#define PART_CUST "CUST"
 #define PART_RCT "RCT" 
 #define PART_ANDROID "ANDROID" 
 #define PART_CACHE "CACHE" 
@@ -89,6 +91,7 @@
 #define PART_SIZE_MBR			(512*KB)
 #define PART_SIZE_EBR1			(512*KB)
 #define PART_SIZE_EBR2			(512*KB)
+#define PART_SIZE_EBR3			(512*KB)
 #define PART_SIZE_MISC2			(8192*KB)
 #define PART_SIZE_PMT			(4096*KB)
 #define PART_SIZE_NVRAM			(3072*KB)
@@ -104,16 +107,17 @@
 #define PART_SIZE_PERSIST			(6144*KB)
 #define PART_SIZE_MPT			(22528*KB)
 #define PART_SIZE_LGFOTA			(10240*KB)
-#define PART_SIZE_SWAP			(132096*KB)
+#define PART_SIZE_SWAP			(10240*KB)
+#define PART_SIZE_CUST			(51200*KB)
 #define PART_SIZE_RCT			(1024*KB)
-#define PART_SIZE_ANDROID			(1006592*KB)
-#define PART_SIZE_CACHE			(670720*KB)
-#define PART_SIZE_USRDATA			(1863680*KB)
-#define PART_SIZE_FAT			(0*KB)
+#define PART_SIZE_ANDROID		(1110016*KB)
+#define PART_SIZE_CACHE			(317440*KB)
+#define PART_SIZE_USRDATA		(2184192ULL*KB)
+#define PART_SIZE_FAT			(10752*KB)
 #define PART_SIZE_BMTPOOL			(0x50)
 
 
-#define PART_NUM			27
+#define PART_NUM			29
 
 
 

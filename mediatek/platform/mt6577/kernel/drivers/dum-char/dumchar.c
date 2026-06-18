@@ -1777,6 +1777,7 @@ int dumchar_probe(struct platform_device * dev)
 	//printk("[Dumchar_probe]User_Region_Size_Byte=%u KB\n",User_Region_Size_Byte/1024);
 	
 	for(i=0;i<PART_NUM;i++){
+		if(!PartInfo[i].name) continue;
 		if((!strcmp(PartInfo[i].name,"usrdata") || !strcmp(PartInfo[i].name,"fat")) && PartInfo[i].size == 0 && PartInfo[i].region == USER){
 			zeroIndex = i;
 		}
@@ -1804,7 +1805,8 @@ int dumchar_probe(struct platform_device * dev)
 	
 	for (i = 0; i < PART_NUM; i++) {
 		dumchar_devices[i].dumname = PartInfo[i].name;
-		sema_init (&(dumchar_devices[i].sem),1); 
+		if(!PartInfo[i].name) continue;
+		sema_init (&(dumchar_devices[i].sem),1);
 		devno=MKDEV(major,i);
 		cdev_init(&dumchar_devices[i].cdev,&dumchar_fops);
 		dumchar_devices[i].cdev.owner = THIS_MODULE;
@@ -1890,6 +1892,7 @@ int dumchar_probe(struct platform_device * dev)
 	}
 		
 	for (l = 0; l< PART_NUM; l++){
+		if(!dumchar_devices[l].dumname) continue;
 		if(!strcmp(dumchar_devices[l].dumname,"otp")){
 		dumchar_device[l] = device_create(dumchar_class, NULL, MKDEV(major, l),NULL, "otp_bak");
 		}else{

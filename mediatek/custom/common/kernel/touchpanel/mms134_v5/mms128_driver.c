@@ -94,7 +94,16 @@
 #define TS_READ_SW_VER_ADDR 0xF0 //Model Dependent
 #define MELFAS_FW_VERSION   0xF3 //Model Dependent
 
-#ifdef LGE_USE_DOME_KEY
+/*
+ * This vee5 tree is inconsistent about propagating LGE_USE_DOME_KEY into the
+ * touch driver. The single-SIM vee5 hardware still uses the 2-key dome layout,
+ * so force the same layout when building the vee5 kernel variants.
+ */
+#if defined(LGE_USE_DOME_KEY) || defined(FEATURE_LGE_V5_HW_REVA) || defined(FEATURE_LGE_V5_HW_REV1)
+#define MELFAS_DOME_2KEY_LAYOUT
+#endif
+
+#ifdef MELFAS_DOME_2KEY_LAYOUT
 //vee5ds_open_br   : 4 key
 //vee5nfc_open_eu  : 2 key(domekey)
 //vee5ss_tcl_mx     : 2 key(domekey)
@@ -176,12 +185,19 @@ static struct muti_touch_info g_Mtouch_info[TS_MAX_TOUCH];
                          
                          
 */
-#ifdef LGE_USE_DOME_KEY
+#ifdef MELFAS_DOME_2KEY_LAYOUT
 #define TPD_KEY_COUNT	2
-static int tpd_keys_local[TPD_KEY_COUNT] = {KEY_BACK , KEY_MENU};
+static int tpd_keys_local[TPD_KEY_COUNT] = {KEY_BACK, KEY_MENU};
+static int tpd_keys_dim_local[TPD_KEY_COUNT][4] = {{80,850,160,100},{400,850,160,100}};
 #else
+#if 0 // sheepman test
 #define TPD_KEY_COUNT	4
 static int tpd_keys_local[TPD_KEY_COUNT] = {KEY_BACK ,KEY_HOMEPAGE, KEY_MENU, KEY_SSK};
+#else
+#define TPD_KEY_COUNT	3
+static int tpd_keys_local[TPD_KEY_COUNT] = {KEY_BACK ,KEY_HOME, KEY_MENU};
+#endif
+static int tpd_keys_dim_local[TPD_KEY_COUNT][4] = {{80,850,160,100},{400,850,160,100}};
 #endif
 /*                                                              */
 #ifdef CONFIG_LGE_AAT_KEY
@@ -193,6 +209,7 @@ struct delayed_work ghost_monitor_work;
 static int ghost_touch_cnt = 0;
 static int ghost_x = 1000;
 static int ghost_y = 1000;
+static volatile int fw_update_in_progress = 0;
 /*                                                                             */
 
 /*                                                                                           */
@@ -259,11 +276,14 @@ static ssize_t store_update_pro(struct kobject *kobj, struct kobj_attribute *att
 	int hw_ver;
 	sscanf(buf, "%d", &hw_ver);
 
+	fw_update_in_progress = 1;
 	cancel_delayed_work(&ghost_monitor_work);
+	msleep(200); /* let any in-progress esd_rest_tp() complete before we start */
 	melfas_ts_fw_load(melfas_i2c_client, hw_ver);
+	fw_update_in_progress = 0;
 
 	schedule_delayed_work(&ghost_monitor_work, msecs_to_jiffies(HZ * 50));
-    return count;        
+    return count;
 }
 
 #if 1
@@ -310,6 +330,8 @@ void tpd_hw_disable(void)
 
 static void esd_rest_tp(void)
 {
+	if (fw_update_in_progress)
+		return;
 	printk("==========tp have inter esd =============\n");
     melfas_ts_release_all_finger();
 	mt65xx_eint_mask(CUST_EINT_TOUCH_PANEL_NUM);
@@ -437,13 +459,7 @@ static int melfas_touch_event_handler(void *unused)
 					}
 
 					printk(KERN_DEBUG  "[MELFAS] Touch Key pressed: keyID = 0x%x\n", keyID);
-					if (keyID == 0x1)
-						input_report_key(tpd->dev, tpd_keys_local[keyID-1], touchState ? PRESS_KEY : RELEASE_KEY);
-					else if (keyID == 0x2)
-						input_report_key(tpd->dev, tpd_keys_local[keyID-1], touchState ? PRESS_KEY : RELEASE_KEY);
-					else if (keyID == 0x3)
-						input_report_key(tpd->dev, tpd_keys_local[keyID-1], touchState ? PRESS_KEY : RELEASE_KEY);
-					else if (keyID == 0x4)
+					if (keyID >= 0x1 && keyID <= TPD_KEY_COUNT)
 						input_report_key(tpd->dev, tpd_keys_local[keyID-1], touchState ? PRESS_KEY : RELEASE_KEY);
 					else {
 						printk("  Error keyID is %d!!!!!!!!!!\n", keyID);
@@ -800,7 +816,7 @@ static int melfas_firmware_update(struct i2c_client *client)
 	}
     else
     {
-#ifdef LGE_USE_DOME_KEY
+#ifdef MELFAS_DOME_2KEY_LAYOUT
 		if (fw_ver[1] == 0xAB)
 			ret = melfas_ts_fw_load(client, 1);
 #endif
@@ -1010,11 +1026,9 @@ static int melfas_tpd_i2c_probe(struct i2c_client *client, const struct i2c_devi
 		input_set_capability(tpd->dev,EV_KEY,aat_keys_local[i]);
 	}
 #endif
-#if defined(FEATURE_LGE_V4_HW) //                                              
-	/* Do not update touch firmware */
-#else
-	ret = melfas_firmware_update(client);
-#endif //                                       
+	/* Do not update touch firmware at boot. Wrong panel firmware can leave
+	 * the input node alive but stop coordinate reports.
+	 */
 
     thread = kthread_run(melfas_touch_event_handler, 0, TPD_DEVICE);
     if (IS_ERR(thread))
@@ -1077,9 +1091,9 @@ static int melfas_tpd_local_init(void)
     	i2c_del_driver(&melfas_tpd_i2c_driver);
     	return -1;
     }
-  	#if 0//def TPD_HAVE_BUTTON     
+#ifdef TPD_HAVE_BUTTON
     tpd_button_setting(TPD_KEY_COUNT, tpd_keys_local, tpd_keys_dim_local);
-	#endif   
+#endif
 
    
     tpd_type_cap = 1;

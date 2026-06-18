@@ -1340,12 +1340,10 @@ static struct platform_device mt65xx_leds_device = {
 };
 
 /*                                                                  */
-#if defined(LGE_USE_DOME_KEY)
 static struct platform_device lp5521_led_dev = {
     .name = "lp5521",
     .id   = -1,
 };
-#endif
 /*                                                           */
 
 /*=======================================================================*/
@@ -1608,12 +1606,10 @@ __init int mt_board_init(void)
 #endif
 
 /*                                                           */
-#if defined(LGE_USE_DOME_KEY)
 	retval = platform_device_register(&lp5521_led_dev);
 	if (retval != 0){
 		return retval;
 	}
-#endif
 /*                                                           */
 
 #ifdef MTK_HDMI_SUPPORT
