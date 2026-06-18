@@ -1,0 +1,80 @@
+#!/sbin/sh
+# update-binary — LG-E450g (vee5ss / MT6575) kernel installer
+# Shell-based installer compatible with TWRP 3.x
+
+TWRP_API=$1
+OUTFD=$2
+ZIPFILE=$3
+
+ui_print() {
+  echo -e "ui_print $*" >> /proc/$$/fd/$OUTFD
+  echo -e "ui_print" >> /proc/$$/fd/$OUTFD
+}
+set_progress() {
+  echo -e "set_progress $1" >> /proc/$$/fd/$OUTFD
+}
+abort() {
+  ui_print "ERROR: $*"
+  exit 1
+}
+
+BB=/sbin/busybox
+
+ui_print "-----------------------------------"
+ui_print " LG-E450g Custom Kernel Installer  "
+ui_print " Device: vee5ss (MT6575 / ARMv7)   "
+ui_print "-----------------------------------"
+ui_print " "
+set_progress 0.05
+
+ui_print "Extrayendo herramientas..."
+mkdir -p /tmp/ki
+$BB unzip -o "$ZIPFILE" "tools/zImage" "tools/mkbootimg" "tools/unpackbootimg" -d /tmp/ki/ || abort "unzip fallo"
+chmod 755 /tmp/ki/tools/mkbootimg /tmp/ki/tools/unpackbootimg
+set_progress 0.15
+
+ui_print "Montando /system (mmcblk0p8)..."
+$BB mount -t ext4 /dev/block/mmcblk0p8 /system || abort "No se pudo montar /system"
+set_progress 0.25
+
+ui_print "Instalando modulos del kernel..."
+mkdir -p /system/lib/modules
+$BB rm -f /system/lib/modules/*.ko
+$BB unzip -o "$ZIPFILE" "system/lib/modules/*" -d / || abort "Error instalando modulos"
+$BB chmod 644 /system/lib/modules/*.ko 2>/dev/null
+ui_print "Modulos instalados OK"
+set_progress 0.45
+
+ui_print "Leyendo bootimg actual (/dev/bootimg, 6MB)..."
+$BB dd if=/dev/bootimg of=/tmp/ki/bootimg.img bs=4096 count=1536 || abort "Error leyendo /dev/bootimg"
+
+ui_print "Desempaquetando ramdisk..."
+cd /tmp/ki/
+./tools/unpackbootimg -i /tmp/ki/bootimg.img || abort "unpackbootimg fallo"
+set_progress 0.65
+
+ui_print "Empaquetando nuevo bootimg con kernel actualizado..."
+./tools/mkbootimg \
+  --kernel        /tmp/ki/tools/zImage \
+  --ramdisk       /tmp/ki/bootimg.img-ramdisk.gz \
+  --base          0x10000000 \
+  --kernel_offset 0x00008000 \
+  --ramdisk_offset 0x01000000 \
+  --tags_offset   0x00000100 \
+  --pagesize      2048 \
+  --output        /tmp/ki/new_bootimg.img || abort "mkbootimg fallo"
+
+ui_print "Flasheando a /dev/bootimg..."
+$BB dd if=/tmp/ki/new_bootimg.img of=/dev/bootimg bs=4096 || abort "Error flasheando /dev/bootimg"
+set_progress 0.90
+
+ui_print "Desmontando /system..."
+$BB umount /system
+$BB sync
+rm -rf /tmp/ki/
+set_progress 1.00
+
+ui_print " "
+ui_print "Instalacion completada!"
+ui_print "Reinicia al sistema para usar el nuevo kernel."
+ui_print " "

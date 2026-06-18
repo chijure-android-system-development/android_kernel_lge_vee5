@@ -1,0 +1,3 @@
+*.zip
+system/lib/modules/*.ko
+tools/zImage
